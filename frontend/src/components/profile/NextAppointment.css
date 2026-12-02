@@ -7,3 +7,12 @@
 .client-profile-slot span { display: inline-flex; align-items: center; gap: 10px; }
 .client-profile-details { border-top: 1px solid #332e27; padding-top: 16px; }
 .client-profile-details p { margin-top: 12px; overflow-wrap: anywhere; }
+.client-profile-upcoming { margin-top: 16px; }
+.client-profile-upcoming-list { padding: 0; list-style: none; }
+.client-profile-upcoming-list li {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 1px solid #332e27;
+  font-size: .85rem;
+}

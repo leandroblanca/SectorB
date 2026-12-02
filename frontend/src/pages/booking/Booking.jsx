@@ -9,12 +9,14 @@ import { getBarber } from "../../services/barberService";
 import BookingBarber from "../../components/booking/BookingBarber";
 import BookingCalendar from "../../components/booking/BookingCalendar";
 import BookingSummary from "../../components/booking/BookingSummary";
-import { createAppointmets } from "../../services/appointments";
+import { bookAppointment, getTestDepositStatus } from "../../services/appointments";
 import "./Booking.css";
 
 function Booking() {
   const [searchParams] = useSearchParams();
   const requestedService = searchParams.get("service");
+  const returnedDeposit = searchParams.get("test_deposit");
+  const [depositStatus, setDepositStatus] = useState(null);
   const [services, setServices] = useState([]);
   const [selectedService, setSelectedService] = useState(null);
 
@@ -25,6 +27,28 @@ function Booking() {
   const [submitting, setSubmitting] = useState(false);
   const [availabilityRevision, setAvailabilityRevision] = useState(0);
   const submissionPending = useRef(false);
+  useEffect(() => {
+    if (!returnedDeposit || !/^[a-f0-9]{24}$/i.test(returnedDeposit)) return;
+    const controller = new AbortController();
+    let retry;
+
+    async function checkDeposit() {
+      try {
+        const state = await getTestDepositStatus(returnedDeposit, controller.signal);
+        setDepositStatus(state);
+        if (state === "pending") retry = setTimeout(checkDeposit, 5000);
+      } catch {
+        if (controller.signal.aborted) return;
+        setDepositStatus("unavailable");
+      }
+    }
+
+    checkDeposit();
+    return () => {
+      controller.abort();
+      clearTimeout(retry);
+    };
+  }, [returnedDeposit]);
   useEffect(() => {
     async function loadServices() {
       try {
@@ -67,17 +91,26 @@ function Booking() {
     submissionPending.current = true;
     setSubmitting(true);
     try {
-      await createAppointmets({
+      const { appointment, checkoutUrl } = await bookAppointment({
         service: selectedService._id,
         barber: selectedBarber._id,
         date: selectedDate,
         time: selectedTime,
         notes,
       });
-      setSelectedTime("");
-      setAvailabilityRevision((revision) => revision + 1);
-      toast.success("Turno reservado correctamente");
-      return true;
+      if (appointment) {
+        setSelectedTime("");
+        setAvailabilityRevision((revision) => revision + 1);
+        toast.success("Turno solicitado. Quedó pendiente de confirmación.");
+        return true;
+      }
+      const url = new URL(checkoutUrl);
+      if (url.protocol !== "https:" || url.hostname !== "www.mercadopago.com.ar" ||
+          !url.searchParams.get("order_id")?.startsWith("ORDTST")) {
+        throw new Error("Checkout de prueba inválido");
+      }
+      window.location.assign(url.href);
+      return false;
     } catch (error) {
       if (error.response?.status === 409) {
         setSelectedTime("");
@@ -139,6 +172,7 @@ function Booking() {
               time={selectedTime}
               submitting={submitting}
               onConfirm={handleConfirm}
+              depositStatus={returnedDeposit ? depositStatus : null}
             />
           </div>
         </div>

@@ -1,7 +1,8 @@
 import { images } from "../../assets/imagenes.js";
+import { Link } from "react-router-dom";
 import "./Offer.css"
 
-function Offer(params) {
+function Offer() {
     return(
         <section className="offer">
             <div className="offer-content">
@@ -18,9 +19,9 @@ function Offer(params) {
                         10:00 y las 14:00 y obtene un descuento exclusivo
                         en cualquier servicio.
                     </p>
-                    <button>
+                    <Link className="offer-button" to="/book-appointment">
                         Reserva ahora
-                    </button>
+                    </Link>
                 </div>
                 <div className="offer-image">
                     <img src={images.peluqueria3} alt="Oferta SectorB" />

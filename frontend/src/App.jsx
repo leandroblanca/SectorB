@@ -1,5 +1,6 @@
 import "./App.css";
-import { Routes, Route } from "react-router-dom";
+import { useLayoutEffect } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Login from "./pages/auth/Login.jsx";
@@ -19,6 +20,12 @@ import Contact from "./pages/contact/Contact.jsx";
 import NotFound from "./pages/not-found/NotFound.jsx";
 
 function App() {
+  const { key, hash } = useLocation();
+
+  useLayoutEffect(() => {
+    if (!hash) window.scrollTo(0, 0);
+  }, [key, hash]);
+
   return (
     <>
       <Routes>

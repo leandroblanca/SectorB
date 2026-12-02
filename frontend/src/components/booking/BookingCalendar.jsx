@@ -1,15 +1,9 @@
 import { FiChevronLeft, FiChevronRight, FiClock } from "react-icons/fi";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { APPOINTMENT_DURATION } from "../../constants/appointments.js";
+import { APPOINTMENT_DURATION, getToday, isSunday } from "../../constants/appointments.js";
 import { getAvailability } from "../../services/appointments";
 import "./BookingCalendar.css";
-
-function getToday() {
-  return new Date().toLocaleDateString("sv-SE", {
-    timeZone: "America/Argentina/Buenos_Aires",
-  });
-}
 
 function BookingCalendar({
   selectedBarber,
@@ -178,7 +172,7 @@ function BookingCalendar({
                 <button
                   type="button"
                   key={formatDate(day)}
-                  disabled={formatDate(day) < today}
+                  disabled={formatDate(day) < today || isSunday(formatDate(day))}
                   aria-pressed={selectedDate === formatDate(day)}
                   className={`booking-calendar-day ${
                     selectedDate === formatDate(day)
@@ -196,6 +190,7 @@ function BookingCalendar({
         </div>
 
         <div className="booking-calendar-times">
+          <p className="booking-calendar-message">SectorB no atiende los domingos.</p>
 
           <h3>Horarios disponibles</h3>
 

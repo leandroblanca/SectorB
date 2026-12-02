@@ -1,6 +1,6 @@
 import { getBarberName } from "../../services/barberService.js";
 import { FiArrowRight, FiAward, FiClock, FiInfo } from "react-icons/fi";
-import { APPOINTMENT_DURATION } from "../../constants/appointments.js";
+import { APPOINTMENT_DURATION, getToday } from "../../constants/appointments.js";
 import "./BookingSummary.css";
 
 const formatPrice = new Intl.NumberFormat("es-AR", {
@@ -17,10 +17,18 @@ const formatDate = new Intl.DateTimeFormat("es-AR", {
   timeZone: "UTC",
 });
 
-function BookingSummary({ service, barber, date, time, submitting, onConfirm }) {
+const depositMessages = {
+  approved: "Seña de prueba aprobada. Tu turno está confirmado.",
+  pending: "Estamos verificando la seña de prueba.",
+  expired: "La seña de prueba venció o el turno fue cancelado. Podés elegir otro horario.",
+  unavailable: "No pudimos consultar la seña de prueba. Actualizá la página para volver a intentar.",
+};
+
+function BookingSummary({ service, barber, date, time, submitting, onConfirm, depositStatus }) {
   const price = service ? formatPrice.format(service.price) : "—";
   const dateLabel = date ? formatDate.format(new Date(`${date}T00:00:00Z`)) : "Elegí una fecha";
   const canConfirm = service && barber && date && time;
+  const requiresDeposit = date > getToday();
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -71,9 +79,25 @@ function BookingSummary({ service, barber, date, time, submitting, onConfirm }) 
           <div><dt>Total a abonar</dt><dd>{price}</dd></div>
         </dl>
 
-        <button className="booking-summary-confirm" type="submit" disabled={!canConfirm || submitting}>
-          {submitting ? "Reservando…" : "Confirmar y reservar cita"}<FiArrowRight aria-hidden="true" />
-        </button>
+        {requiresDeposit && <section className="booking-deposit" aria-labelledby="booking-deposit-title">
+          <div className="booking-deposit-heading">
+            <h3 id="booking-deposit-title">Seña con Mercado Pago</h3>
+            <strong>{formatPrice.format(1000)}</strong>
+          </div>
+          <p>Modo de prueba · sin cobro real</p>
+          <button className="booking-summary-confirm" type="submit" disabled={!canConfirm || submitting}>
+            {submitting ? "Abriendo Mercado Pago…" : "Señar con Mercado Pago"}<FiArrowRight aria-hidden="true" />
+          </button>
+        </section>}
+        {!requiresDeposit && (
+          <>
+            <button className="booking-summary-confirm" type="submit" disabled={!canConfirm || submitting}>
+              {submitting ? "Solicitando turno…" : "Solicitar turno"}<FiArrowRight aria-hidden="true" />
+            </button>
+            {date && <p className="booking-summary-hint">Los turnos para hoy quedan pendientes de confirmación y se reservan sin seña.</p>}
+          </>
+        )}
+        {depositStatus && <p className="booking-summary-hint" role="status">{depositMessages[depositStatus]}</p>}
         <p className="booking-summary-hint"><FiInfo aria-hidden="true" /> {canConfirm ? "Horario de Buenos Aires (GMT-3)" : "Completá la selección para reservar."}</p>
       </form>
       <div className="booking-summary-specialists">

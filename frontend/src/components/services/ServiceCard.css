@@ -86,7 +86,10 @@
     padding: 0 18px 20px;
 }
 
-.button-service button {
+.button-service a {
+    display: block;
+    text-align: center;
+    text-decoration: none;
     width: 100%;
     padding: 12px 10px;
 
@@ -104,7 +107,7 @@
     transition: background .3s ease, transform .3s ease;
 }
 
-.button-service button:hover {
+.button-service a:hover {
     background: #e6c65c;
     transform: translateY(-2px);
 }
