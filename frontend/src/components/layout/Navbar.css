@@ -78,7 +78,12 @@ body{
 
     .navbar-links a {
         font-size: .72rem;
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
     }
+
+    .navbar .user-button { min-height: 44px; }
 }
 
 .navbar-links a:hover{

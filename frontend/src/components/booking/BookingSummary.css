@@ -163,6 +163,36 @@
   white-space: nowrap;
 }
 
+.booking-deposit {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--summary-border);
+  border-radius: 8px;
+  background: #151515;
+}
+
+.booking-deposit-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.booking-deposit-heading h3,
+.booking-deposit p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.booking-deposit-heading strong {
+  color: var(--summary-gold);
+}
+
+.booking-deposit p {
+  color: var(--summary-muted);
+}
+
 .booking-summary-confirm {
   display: flex;
   align-items: center;
@@ -221,5 +251,9 @@
 @media (max-width: 600px) {
   .booking-summary-card {
     padding: 20px;
+  }
+
+  .booking-summary-notes textarea {
+    font-size: 16px;
   }
 }

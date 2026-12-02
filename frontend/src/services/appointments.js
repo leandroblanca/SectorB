@@ -19,11 +19,18 @@ async function updateAppointmetsStatus(id, status) {
 }
 
 async function createAppointmets(appointmentData) {
-    const response = await api.post("/appointments",
-        appointmentData
-    );
+    const { appointment } = await bookAppointment(appointmentData);
+    return appointment;
+}
 
-    return response.data.appointment;
+async function bookAppointment(appointmentData) {
+    const response = await api.post("/appointments", appointmentData);
+    return response.data;
+}
+
+async function getTestDepositStatus(appointmentId, signal) {
+    const response = await api.get(`/appointments/${appointmentId}/test-deposit`, { signal });
+    return response.data.state;
 }
 async function getMyappointments() {
     const response = await api.get("/appointments/my-appointments")
@@ -50,6 +57,8 @@ export{
     getAppointmetsById,
     updateAppointmetsStatus,
     createAppointmets,
+    bookAppointment,
+    getTestDepositStatus,
     getMyappointments,
     getAvailability
 }

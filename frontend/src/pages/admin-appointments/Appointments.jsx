@@ -10,9 +10,12 @@ import { getBarber, getBarberName } from "../../services/barberService.js";
 import { getServices } from "../../services/serviceService.js";
 import { toast } from "react-toastify";
 import AppointmentRow from "../../components/admin-appointments/AppointmentRow.jsx";
+import { isSunday, isVisibleAppointment } from "../../constants/appointments.js";
+import { useAppointmentClock } from "../../services/useAppointmentClock.js";
 import "./Appointments.css";
 
 function AppointementsAdmin() {
+  const now = useAppointmentClock();
   const [appointment, setAppointment] = useState([]);
   const [filterStatus, setFilterStatus] = useState("all");
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -45,13 +48,14 @@ function AppointementsAdmin() {
     };
     loadAppointemets();
   }, []);
-  const totalAppointments = appointment.length;
+  const visibleAppointments = appointment.filter((item) => isVisibleAppointment(item, now));
+  const totalAppointments = visibleAppointments.length;
 
-  const pendingAppointments = appointment.filter(
+  const pendingAppointments = visibleAppointments.filter(
     (appointment) => appointment.status === "pending",
   ).length;
 
-  const confirmedAppointments = appointment.filter(
+  const confirmedAppointments = visibleAppointments.filter(
     (appointment) => appointment.status === "confirmed",
   ).length;
 
@@ -104,6 +108,10 @@ function AppointementsAdmin() {
       toast.error("Completa todos los campos")
       return
     }
+    if (isSunday(newAppointment.date)) {
+      toast.error("SectorB no atiende los domingos.");
+      return;
+    }
     try {
       await createAppointmets(newAppointment);
       const data = await getAppointmets();
@@ -131,7 +139,7 @@ function AppointementsAdmin() {
       [name]: value,
     });
   }
-  const filteredAppointments = appointment.filter((appointment) => {
+  const filteredAppointments = visibleAppointments.filter((appointment) => {
     const matchesStatus = filterStatus === "all" || appointment.status === filterStatus;
     const clientName = `${appointment.client?.name || "" } ${appointment.client?.lastname || ""}`
     .toLowerCase()

@@ -1,5 +1,4 @@
 import { FiArrowRight, FiCalendar, FiMapPin, FiScissors, FiUser } from "react-icons/fi";
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../../components/layout/Navbar.jsx";
 import Footer from "../../components/footer/Footer.jsx";
@@ -16,10 +15,6 @@ const destinations = [
 function NotFound() {
   const user = useAuthStore((state) => state.user);
   const home = user?.role === "admin" ? "/admin" : user ? "/home" : "/login";
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
 
   return (
     <>

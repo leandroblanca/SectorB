@@ -1,6 +1,7 @@
 import "./ServiceCard.css";
+import { Link } from "react-router-dom";
 
-function ServiceCard({image, title,description,price}) {
+function ServiceCard({serviceId, image, title,description,price}) {
     
     return(
         <div className="service-card">
@@ -14,9 +15,9 @@ function ServiceCard({image, title,description,price}) {
                 <p>{description}</p>
             </div>
             <div className="button-service">
-                <button>
+                <Link to={`/book-appointment?service=${encodeURIComponent(serviceId)}`}>
                     Reservar turno
-                </button>
+                </Link>
             </div>
         </div>
     )

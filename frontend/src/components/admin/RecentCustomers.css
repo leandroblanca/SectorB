@@ -277,6 +277,7 @@
 .recent-customer-header, .customer-header-actions, .edit-modal-actions { flex-wrap: wrap; gap: 10px; }
 .customer-row { overflow-wrap: anywhere; }
 @media (max-width: 700px) {
+  .edit-form-group :is(input, textarea, select) { font-size: 16px; }
   .recent-customer { margin: 0 16px 24px; }
   .recent-customer-header { padding: 16px; }
   .customers-table-header { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }

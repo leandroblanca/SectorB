@@ -31,6 +31,7 @@ function Services() {
         (
           <ServiceCard
           key={service._id}
+          serviceId={service._id}
           image={images.peluqueria1}
           title={service.title}
           description={service.description}

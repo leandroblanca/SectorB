@@ -3,16 +3,16 @@ import { Link } from "react-router-dom";
 import Navbar from "../../components/layout/Navbar.jsx";
 import Footer from "../../components/footer/Footer.jsx";
 import { images } from "../../assets/imagenes.js";
-import { ADDRESS, EMAIL, PHONE } from "../../constants/contact.js";
+import { ADDRESS, EMAIL, PHONE, WHATSAPP_NUMBER } from "../../constants/contact.js";
 import "./Contact.css";
 
 const mapsQuery = encodeURIComponent(`SectorB, ${ADDRESS}`);
 const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
 const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${mapsQuery}`;
 const channels = [
-  { Icon: FiPhone, label: "Atención telefónica", title: PHONE, description: "Llamanos para consultar por servicios o por un turno.", action: "Llamar ahora", href: `tel:${PHONE.replaceAll(" ", "")}` },
-  { Icon: FiMessageCircle, label: "WhatsApp", title: "Chat directo", description: "Escribinos para consultar por tu reserva o por los servicios de SectorB.", action: "Iniciar chat", href: "https://wa.me/5493816276191", external: true },
-  { Icon: FiMail, label: "Correo electrónico", title: EMAIL, description: "Enviá tu consulta por correo con los datos que nos ayuden a responderte.", action: "Enviar correo", href: `mailto:${EMAIL}` },
+  { Icon: FiPhone, label: "Atención telefónica", title: PHONE, description: "Llamanos para consultar por servicios o por un turno." },
+  { Icon: FiMessageCircle, label: "WhatsApp", title: "Chat directo", description: "Escribinos para consultar por tu reserva o por los servicios de SectorB.", href: `https://wa.me/${WHATSAPP_NUMBER}` },
+  { Icon: FiMail, label: "Correo electrónico", title: EMAIL, description: "Enviá tu consulta por correo con los datos que nos ayuden a responderte." },
 ];
 
 function Contact() {
@@ -58,13 +58,13 @@ function Contact() {
               <p>Elegí cómo querés contactarnos.</p>
             </header>
             <div className="contact-channel-grid">
-              {channels.map(({ Icon, label, title, description, action, href, external }) => (
+              {channels.map(({ Icon, label, title, description, href }) => (
                 <article className="contact-card contact-channel" key={label}>
                   <div className="contact-icon"><Icon aria-hidden="true" /></div>
                   <p className="contact-label">{label}</p>
                   <h3>{title}</h3>
                   <p>{description}</p>
-                  <a className="contact-link" href={href} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>{action} <FiArrowUpRight /></a>
+                  {href && <a className="contact-link" href={href} target="_blank" rel="noreferrer">Iniciar chat <FiArrowUpRight /></a>}
                 </article>
               ))}
             </div>

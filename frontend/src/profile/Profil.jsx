@@ -12,12 +12,11 @@ import ProfileQuote from "../components/profile/ProfileQuote.jsx";
 import useAuthStore from "../components/store/authStore.js";
 import { getMyappointments } from "../services/appointments.js";
 import { getMyProfile, updateMyProfile } from "../services/profileService.js";
-
-function appointmentTime(appointment) {
-  return new Date(`${appointment.date.slice(0, 10)}T${appointment.time}:00-03:00`).getTime();
-}
+import { appointmentTime } from "../constants/appointments.js";
+import { useAppointmentClock } from "../services/useAppointmentClock.js";
 
 export default function Profil() {
+  const now = useAppointmentClock();
   const sessionUser = useAuthStore((state) => state.user);
   const [user, setUser] = useState(null);
   const [appointments, setAppointments] = useState(null);
@@ -68,9 +67,10 @@ export default function Profil() {
   }
 
   const loading = appointments === null && !appointmentsFailed;
-  const now = Date.now();
-  const nextAppointment = appointments?.filter((item) => item.status === "confirmed" && appointmentTime(item) >= now)
-    .sort((a, b) => appointmentTime(a) - appointmentTime(b))[0];
+  const upcomingAppointments = (appointments || [])
+    .filter((item) => ["pending", "confirmed"].includes(item.status) && appointmentTime(item) >= now)
+    .sort((a, b) => appointmentTime(a) - appointmentTime(b));
+  const nextAppointment = upcomingAppointments.find((item) => item.status === "confirmed");
   const history = (appointments || []).filter((item) => item.status === "completed")
     .sort((a, b) => appointmentTime(b) - appointmentTime(a));
 
@@ -88,7 +88,7 @@ export default function Profil() {
           <ProfileHeader user={user || sessionUser} onEdit={handleEdit} />
           <div className="client-profile-overview">
             <LoyaltyProgram completedVisits={appointments ? history.length : null} />
-            <NextAppointment appointment={nextAppointment} loading={loading} failed={appointmentsFailed} />
+            <NextAppointment appointment={nextAppointment} upcomingAppointments={upcomingAppointments} loading={loading} failed={appointmentsFailed} />
           </div>
           <AppointmentHistory appointments={history} loading={loading} failed={appointmentsFailed} />
           <PersonalData key={user?.updatedAt} user={user} onSave={handleSave} saving={saving} />
