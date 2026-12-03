@@ -67,6 +67,21 @@ Abrí `http://localhost:5173`. El frontend usa la API local en `http://localhost
 
 Para reservar, la base de datos debe tener al menos un servicio y un barbero activos. Se pueden cargar desde el panel con una cuenta administradora.
 
+## Desplegar en Vercel
+
+Creá dos proyectos en Vercel y elegí en cada uno la rama de GitHub que contiene los cambios.
+
+| Proyecto | Repositorio | Directorio raíz | Framework |
+| --- | --- | --- | --- |
+| API | `SectorB-API` | Raíz del repositorio | Express |
+| Frontend | `SectorB` | `frontend` | Vite |
+
+1. En la API, configurá `MONGODB_URI` con la conexión a tu base de Atlas, `JWT_SECRET`, el token de prueba de Mercado Pago y las variables de Resend. No hace falta configurar `PORT` en Vercel.
+2. En el frontend, configurá `VITE_API_URL` con el dominio de la API y el sufijo `/api`, por ejemplo `https://sectorb-api.example.com/api`. El archivo `frontend/vercel.json` habilita el acceso directo a rutas como `/profile` y `/book-appointment`.
+3. Cuando tengas el dominio del frontend, configurá `BOOKING_RETURN_URL` en la API con esa dirección y el sufijo `/book-appointment`.
+4. En **Mercado Pago → Tus integraciones → Webhooks → Prueba**, configurá la URL pública de la API seguida de `/api/appointments/mercado-pago/webhook` y seleccioná el evento **Order (Mercado Pago)**. Guardá la firma secreta del webhook como `MP_WEBHOOK_SECRET` en la API de Vercel.
+5. Volvé a desplegar los proyectos después de guardar sus variables de entorno. Probá una reserva para hoy y una seña ficticia para otro día desde el sitio público.
+
 ## Comandos del frontend
 
 - `npm run build` genera la versión de producción en `frontend/dist`.
