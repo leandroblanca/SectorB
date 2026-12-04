@@ -25,7 +25,6 @@
     min-height: 420px;
 }
 
-/* TEXTO */
 
 .offer-text {
     width: 50%;
@@ -69,7 +68,6 @@
     max-width: 440px;
 }
 
-/* BOTON */
 
 .offer-button {
     text-decoration: none;
@@ -94,7 +92,6 @@
     box-shadow: 0 8px 20px rgba(212, 175, 55, .2);
 }
 
-/* IMAGEN */
 
 .offer-image {
     width: 50%;
@@ -117,7 +114,6 @@
     filter: brightness(1);
 }
 
-/* RESPONSIVE */
 
 @media (max-width: 900px) {
     .offer-text {
