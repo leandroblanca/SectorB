@@ -63,7 +63,6 @@
   line-height: 1.8;
 }
 
-/* Main layout */
 
 .booking-layout {
   display: grid;
@@ -79,7 +78,6 @@
   gap: 35px;
 }
 
-/* Tablet */
 
 @media (max-width: 950px) {
   .booking-layout {
@@ -89,7 +87,6 @@
 
 }
 
-/* Mobile */
 
 @media (max-width: 600px) {
   .booking-page {

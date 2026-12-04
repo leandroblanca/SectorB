@@ -27,7 +27,6 @@
     box-shadow: 0 14px 30px rgba(0, 0, 0, .4);
 }
 
-/* IMAGEN */
 
 .service-image {
     width: 100%;
@@ -44,7 +43,6 @@
     filter: brightness(1);
 }
 
-/* INFORMACION */
 
 .service-info {
     display: flex;
@@ -80,7 +78,6 @@
     min-height: 45px;
 }
 
-/* BOTON */
 
 .button-service {
     padding: 0 18px 20px;
