@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 
 export function useAppointmentClock() {
   const [now, setNow] = useState(Date.now);

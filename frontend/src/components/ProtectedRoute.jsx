@@ -5,7 +5,7 @@ function ProtectedRoute({children, allowedRoles}) {
     const token = useAuthStore((state) => state.token)
     const user = useAuthStore((state) => state.user)
 
-    if (!token) {
+    if (!token || !user) {
         return <Navigate to="/login" replace
         />
     }

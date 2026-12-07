@@ -1,27 +1,18 @@
 import { FiCalendar, FiChevronLeft, FiChevronRight } from "react-icons/fi";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import "./DashboardCalendar.css";
-import { getAppointmets } from "../../services/appointments";
-import { toast } from "react-toastify";
+const DAILY_CAPACITY = 20;
 
-function DashboardCalendar(params) {
-  const [appointments, setAppointments] = useState([]);
-  const [currentDate, SetCurrentDate] = useState(new Date());
-  const [selectedDate, SetSelectedDate] = useState(new Date());
+function DashboardCalendar({ appointments, today }) {
+  const [year, month, day] = today.split("-").map(Number);
+  const [currentDate, setCurrentDate] = useState(() => new Date(year, month - 1, day));
+  const [selectedDate, setSelectedDate] = useState(() => new Date(year, month - 1, day));
 
-  const today = new Date();
-
-  useEffect(() => {
-    async function loadAppointment() {
-      try {
-        const data = await getAppointmets();
-        setAppointments(data);
-      } catch (error) {
-        toast.error("Error al obtener los turnos del calendario");
-      }
-    }
-    loadAppointment();
-  }, []);
+  const appointmentsByDate = new Map();
+  for (const { date } of appointments) {
+    const key = date?.slice(0, 10);
+    appointmentsByDate.set(key, (appointmentsByDate.get(key) ?? 0) + 1);
+  }
 
   function getDateKey(date) {
     const year = date.getFullYear();
@@ -30,21 +21,17 @@ function DashboardCalendar(params) {
     return `${year}-${month}-${day}`;
   }
 
-  function getAppointmetsCount(date) {
-    const dateKey = getDateKey(date);
-
-    return appointments.filter((appointment) => {
-      return String(appointment.date).slice(0, 10) === dateKey;
-    }).length;
+  function getAppointmentsCount(date) {
+    return appointmentsByDate.get(getDateKey(date)) ?? 0;
   }
 
-  function previusMonth() {
-    SetCurrentDate(
+  function previousMonth() {
+    setCurrentDate(
       new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1),
     );
   }
-  function nexMonth() {
-    SetCurrentDate(
+  function nextMonth() {
+    setCurrentDate(
       new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1),
     );
   }
@@ -70,7 +57,7 @@ function DashboardCalendar(params) {
     year: "numeric",
   }).format(currentDate);
 
-  const selectedCount = getAppointmetsCount(selectedDate);
+  const selectedCount = getAppointmentsCount(selectedDate);
   const selectDateName = new Intl.DateTimeFormat("es-AR", {
     weekday: "long",
     day: "numeric",
@@ -82,11 +69,11 @@ function DashboardCalendar(params) {
       <div className="calendar-header">
         <h2><FiCalendar className="ui-icon" aria-hidden="true" /> Calendario</h2>
         <div className="calendar-controls">
-          <button onClick={previusMonth} aria-label="Mes anterior">
+          <button onClick={previousMonth} aria-label="Mes anterior">
             <FiChevronLeft className="ui-icon" aria-hidden="true" />
           </button>
           <span>{monthName}</span>
-          <button onClick={nexMonth} aria-label="Mes siguiente">
+          <button onClick={nextMonth} aria-label="Mes siguiente">
             <FiChevronRight className="ui-icon" aria-hidden="true" />
           </button>
         </div>
@@ -110,8 +97,8 @@ function DashboardCalendar(params) {
             currentDate.getMonth(),
             day,
           );
-          const count = getAppointmetsCount(date);
-          const isToday = getDateKey(date) === getDateKey(today);
+          const count = getAppointmentsCount(date);
+          const isToday = getDateKey(date) === today;
 
           const isSelected = getDateKey(date) === getDateKey(selectedDate);
           return (
@@ -120,18 +107,18 @@ function DashboardCalendar(params) {
               className={`calendar-day
                 ${isToday ? "today" : ""}
                 ${isSelected ? "selected" : ""}
-                ${count >= 20 ? "calendar-day-full" : ""}
+                ${count >= DAILY_CAPACITY ? "calendar-day-full" : ""}
                 `}
-              onClick={() => SetSelectedDate(date)}
+              onClick={() => setSelectedDate(date)}
             >
               <span>{day}</span>
               {count > 0 && (
                 <div className="calendar-day-info">
-                  <span>{count}/20</span>
+                  <span>{count}/{DAILY_CAPACITY}</span>
 
-                  {count >= 20 && <small>COMPLETO</small>}
+                  {count >= DAILY_CAPACITY && <small>COMPLETO</small>}
 
-                  {count < 20 && <span className="calendar-dot" />}
+                  {count < DAILY_CAPACITY && <span className="calendar-dot" />}
                 </div>
               )}
             </button>
@@ -140,20 +127,20 @@ function DashboardCalendar(params) {
       </div>
       <div className="calendar-selected-info">
         <h3>{selectDateName}</h3>
-        <p>{selectedCount} de 20 Turnos Ocupados</p>
+        <p>{selectedCount} de {DAILY_CAPACITY} Turnos Ocupados</p>
         <div className="calendar-capacity">
           <div
             className="calendar-capacity-fill"
             style={{
-              width: `${Math.min((selectedCount / 20) * 100, 100)}%`,
+              width: `${Math.min((selectedCount / DAILY_CAPACITY) * 100, 100)}%`,
             }}
           />
         </div>
-        {selectedCount >= 20 ? (
+        {selectedCount >= DAILY_CAPACITY ? (
           <span className="calendar-full-message">Día completo</span>
         ) : (
           <span className="calendar-available-message">
-            {20 - selectedCount} turnos disponibles
+            {DAILY_CAPACITY - selectedCount} turnos disponibles
           </span>
         )}
       </div>

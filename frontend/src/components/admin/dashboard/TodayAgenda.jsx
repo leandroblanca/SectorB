@@ -1,35 +1,13 @@
-import { useState } from "react";
-import "./TodayAgenda.css"
+import "./TodayAgenda.css";
 import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
-import { useEffect } from "react";
-import { getAppointmets } from "../../services/appointments";
-import { getToday, isVisibleAppointment } from "../../constants/appointments.js";
-import { useAppointmentClock } from "../../services/useAppointmentClock.js";
+import { isVisibleAppointment } from "../../../constants/appointments.js";
 
+function TodayAgenda({ appointments, now }) {
+    const navigate = useNavigate();
+    const todayAppointments = appointments
+        .filter((appointment) => isVisibleAppointment(appointment, now))
+        .sort((a, b) => a.time.localeCompare(b.time));
 
-
-function TodayAgenda() {
-    const navigate = useNavigate()
-    const now = useAppointmentClock();
-    const [appointments, setAppointments] = useState([])
-    useEffect(() => {
-        async function loadAppointments() {
-            try {
-                const data = await getAppointmets()
-                setAppointments(data)
-
-            } catch (error) {
-                toast.error("Error al obtener los turnos de hoy")
-            }
-        }
-        loadAppointments()
-    }, [])
-    const today = getToday(now);
-    const todayAppointments = appointments.filter((appointment) =>
-        appointment.date?.slice(0, 10) === today && isVisibleAppointment(appointment, now)
-    )
-    .sort((a,b) => a.time.localeCompare(b.time))
     return (
         <section className="today-agenda">
             <div className="agenda-header">
@@ -56,7 +34,7 @@ function TodayAgenda() {
                             </div>
                         )) 
                     ) : (
-                        <p>No hay turnos programados par hoy.</p>
+                        <p>No hay turnos programados para hoy.</p>
                     )
                     }
             </div>

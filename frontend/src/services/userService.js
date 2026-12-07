@@ -1,4 +1,4 @@
-import api from "./api"
+import api from "./api.js"
 
 async function getUsers() {
     const response = await api.get("/users")
