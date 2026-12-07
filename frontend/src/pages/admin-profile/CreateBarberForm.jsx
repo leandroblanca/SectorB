@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FiScissors } from "react-icons/fi";
 import { toast } from "react-toastify";
 import { createBarber } from "../../services/barberService.js";
+import { nameError, NAME_PATTERN } from "../../constants/formValidation.js";
 
 function CreateBarberForm() {
   const [isLoading, setIsLoading] = useState(false);
@@ -15,12 +16,10 @@ function CreateBarberForm() {
     const name = data.get("name").trim();
     const lastname = data.get("lastname").trim();
 
-    if (name.length < 3 || name.length > 50) {
-      toast.error("Ingresá un nombre de entre 3 y 50 caracteres.");
-      return;
-    }
-    if (!lastname || lastname.length > 50) {
-      toast.error("Ingresá un apellido de hasta 50 caracteres.");
+    const message = nameError(name, "El nombre", 3, 50) ||
+      nameError(lastname, "El apellido", 1, 50);
+    if (message) {
+      toast.error(message);
       return;
     }
 
@@ -48,11 +47,11 @@ function CreateBarberForm() {
         <div className="profile-admin-form-grid">
           <div className="profile-admin-field">
             <label htmlFor="barber-name">Nombre</label>
-            <input id="barber-name" name="name" type="text" minLength={3} maxLength={50} required disabled={isLoading} />
+            <input id="barber-name" name="name" type="text" minLength={3} maxLength={50} pattern={NAME_PATTERN} required disabled={isLoading} />
           </div>
           <div className="profile-admin-field">
             <label htmlFor="barber-lastname">Apellido</label>
-            <input id="barber-lastname" name="lastname" type="text" maxLength={50} required disabled={isLoading} />
+            <input id="barber-lastname" name="lastname" type="text" maxLength={50} pattern={NAME_PATTERN} required disabled={isLoading} />
           </div>
         </div>
         <div className="profile-admin-form-actions">

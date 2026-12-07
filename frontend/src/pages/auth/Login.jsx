@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import api from "../../services/api.js";
 import { toast } from "react-toastify";
 import useAuthStore from "../../components/store/authStore";
+import { emailError } from "../../constants/formValidation.js";
 
 function Login() {
   const navigate = useNavigate();
@@ -22,6 +23,11 @@ function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const message = emailError(formData.email);
+    if (message) {
+      toast.error(message);
+      return;
+    }
     try {
       const response = await api.post(
         "/auth/login",
@@ -61,6 +67,7 @@ function Login() {
             <input
               type="email"
               name="email"
+              required maxLength={254} autoComplete="email"
               placeholder="leoblank@gmail.com"
               value={formData.email}
               onChange={handleChange}
@@ -71,6 +78,7 @@ function Login() {
             <input
               type="password"
               name="password"
+              required maxLength={72} autoComplete="current-password"
               placeholder="*******"
               value={formData.password}
               onChange={handleChange}

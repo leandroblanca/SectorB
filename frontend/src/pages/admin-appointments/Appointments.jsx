@@ -10,9 +10,11 @@ import { getBarber, getBarberName } from "../../services/barberService.js";
 import { getServices } from "../../services/serviceService.js";
 import { toast } from "react-toastify";
 import AppointmentRow from "../../components/admin-appointments/AppointmentRow.jsx";
-import { isSunday, isVisibleAppointment } from "../../constants/appointments.js";
+import { appointmentTime, getToday, isSunday, isVisibleAppointment } from "../../constants/appointments.js";
 import { useAppointmentClock } from "../../services/useAppointmentClock.js";
 import "./Appointments.css";
+
+const bookingHours = Array.from({ length: 11 }, (_, index) => `${index + 10}:00`);
 
 function AppointementsAdmin() {
   const now = useAppointmentClock();
@@ -99,7 +101,8 @@ function AppointementsAdmin() {
     }
   };
 
-  async function handleCreateAppointment() {
+  async function handleCreateAppointment(event) {
+    event.preventDefault();
     if( !newAppointment.client ||
     !newAppointment.service ||
     !newAppointment.barber ||
@@ -110,6 +113,10 @@ function AppointementsAdmin() {
     }
     if (isSunday(newAppointment.date)) {
       toast.error("SectorB no atiende los domingos.");
+      return;
+    }
+    if (!bookingHours.includes(newAppointment.time) || !(appointmentTime(newAppointment) > Date.now())) {
+      toast.error("Elegí un horario futuro dentro del horario de atención.");
       return;
     }
     try {
@@ -158,6 +165,7 @@ function AppointementsAdmin() {
         <div className="appointments-header-actions">
           <input
             type="text"
+            maxLength={254}
             placeholder="Buscar Cliente"
             value={searchClient}
             className="search-appointment"
@@ -292,11 +300,11 @@ function AppointementsAdmin() {
       </div>
       {showCreateModal && (
         <div className="edit-modal-overlay">
-          <div className="edit-modal">
+          <form className="edit-modal" onSubmit={handleCreateAppointment}>
             <div className="edit-modal-header">
               <h2>Agregar turnos</h2>
               <button
-                className="edit-modal-close"
+                type="button" className="edit-modal-close"
                 onClick={() => setShowCreateModal(false)}
               >
                 ×
@@ -307,6 +315,7 @@ function AppointementsAdmin() {
                 <label> Cliente</label>
                 <select
                   name="client"
+                  required
                   value={newAppointment.client}
                   onChange={handleCreateChange}
                 >
@@ -322,6 +331,7 @@ function AppointementsAdmin() {
                 <label> Servicio</label>
                 <select
                   name="service"
+                  required
                   value={newAppointment.service}
                   onChange={handleCreateChange}
                 >
@@ -337,6 +347,7 @@ function AppointementsAdmin() {
                 <label> Barbero</label>
                 <select
                   name="barber"
+                  required
                   value={newAppointment.barber}
                   onChange={handleCreateChange}
                 >
@@ -353,33 +364,37 @@ function AppointementsAdmin() {
                 <input
                   type="date"
                   name="date"
+                  required min={getToday()}
                   value={newAppointment.date}
                   onChange={handleCreateChange}
                 />
               </div>
               <div className="edit-form-group">
                 <label>Hora</label>
-                <input
-                  type="time"
+                <select
                   name="time"
+                  required
                   value={newAppointment.time}
                   onChange={handleCreateChange}
-                />
+                >
+                  <option value="">Elegí un horario</option>
+                  {bookingHours.map((time) => <option key={time} value={time}>{time}</option>)}
+                </select>
               </div>
             </div>
             <div className="edit-modal-actions">
               <button
-                className="edit-cancel-button"
+                type="button" className="edit-cancel-button"
                 onClick={() => setShowCreateModal(false)}
               >
                 Cancelar
               </button>
 
-              <button className="edit-save-button" onClick={handleCreateAppointment}>
+              <button className="edit-save-button" type="submit">
                 Guardar
               </button>
             </div>
-          </div>
+          </form>
         </div>
       )}
     </div>
