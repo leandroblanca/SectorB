@@ -74,7 +74,7 @@ import { toast } from "react-toastify";
         </div>
         <input
           type="text"
-          className="client-search"
+          className="client-search" maxLength={254}
           placeholder="Buscar Cliente..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}

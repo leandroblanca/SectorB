@@ -7,6 +7,12 @@ import {
 } from "../../services/useService.js";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
+import { emailError, nameError, NAME_PATTERN, passwordError } from "../../constants/formValidation.js";
+
+function customerError({ name, lastname, email }) {
+  return nameError(name, "El nombre", 3, 101) ||
+    nameError(lastname, "El apellido", 1, 101) || emailError(email);
+}
 
 function RecentCustomers() {
   async function handleStatusChange(id, currentStatus) {
@@ -56,7 +62,13 @@ function RecentCustomers() {
       [name]: value,
     });
   }
-  async function handleCreateUser() {
+  async function handleCreateUser(event) {
+    event.preventDefault();
+    const message = customerError(newCustomer) || passwordError(newCustomer.password);
+    if (message) {
+      toast.error(message);
+      return;
+    }
     try {
        await createUser(newCustomer)
        const data = await getUsers()
@@ -74,18 +86,24 @@ function RecentCustomers() {
         })
       setShowCreateModal(false)
     } catch (error) {
-      toast.error( error.response?.data?.message) || "Error al crear un usuario"
+      toast.error(error.response?.data?.message || "Error al crear un usuario");
     }
   }
-  async function handleEditSubmit() {
+  async function handleEditSubmit(event) {
+    event.preventDefault();
+    const message = customerError(editForm);
+    if (message) {
+      toast.error(message);
+      return;
+    }
     try {
-      const response = await updateUser(selectedCustomer._id, editForm);
+      const { user } = await updateUser(selectedCustomer._id, editForm);
       setCustomers((currentCustomers) =>
         currentCustomers.map((customers) =>
           customers._id === selectedCustomer._id
             ? {
                 ...customers,
-                ...editForm,
+                ...user,
               }
             : customers,
         ),
@@ -209,11 +227,11 @@ function RecentCustomers() {
       </div>
       {selectedCustomer && (
         <div className="edit-modal-overlay">
-          <div className="edit-modal">
+          <form className="edit-modal" onSubmit={handleEditSubmit}>
             <div className="edit-modal-header">
               <h2>Editar cliente</h2>
               <button
-                className="edit-modal-close"
+                type="button" className="edit-modal-close"
                 onClick={() => setSelectedCustomer(null)}
               >
                 ×
@@ -225,6 +243,7 @@ function RecentCustomers() {
                 <input
                   type="text"
                   name="name"
+                  required minLength={3} maxLength={101} pattern={NAME_PATTERN}
                   value={editForm.name}
                   onChange={handleEditChange}
                 />
@@ -234,6 +253,7 @@ function RecentCustomers() {
                 <input
                   type="text"
                   name="lastname"
+                  required maxLength={101} pattern={NAME_PATTERN}
                   value={editForm.lastname}
                   onChange={handleEditChange}
                 />
@@ -243,6 +263,7 @@ function RecentCustomers() {
                 <input
                   type="email"
                   name="email"
+                  required maxLength={254}
                   value={editForm.email}
                   onChange={handleEditChange}
                 />
@@ -251,6 +272,7 @@ function RecentCustomers() {
                 <label> Estado</label>
                 <select
                   name="status"
+                  required
                   value={editForm.status}
                   onChange={handleEditChange}
                 >
@@ -261,26 +283,26 @@ function RecentCustomers() {
             </div>
             <div className="edit-modal-actions">
               <button
-                className="edit-cancel-button"
+                type="button" className="edit-cancel-button"
                 onClick={() => setSelectedCustomer(null)}
               >
                 Cancelar
               </button>
 
-              <button className="edit-save-button" onClick={handleEditSubmit}>
+              <button className="edit-save-button" type="submit">
                 Guardar
               </button>
             </div>
-          </div>
+          </form>
         </div>
       )}
       {showCreateModal && (
         <div className="edit-modal-overlay">
-          <div className="edit-modal">
+          <form className="edit-modal" onSubmit={handleCreateUser}>
             <div className="edit-modal-header">
               <h2>Agregar cliente</h2>
               <button
-                className="edit-modal-close"
+                type="button" className="edit-modal-close"
                 onClick={() => setShowCreateModal(null)}
               >
                 ×
@@ -292,6 +314,7 @@ function RecentCustomers() {
                 <input
                   type="text"
                   name="name"
+                  required minLength={3} maxLength={101} pattern={NAME_PATTERN}
                   value={newCustomer.name}
                   onChange={handleCreateChange}
                 />
@@ -301,6 +324,7 @@ function RecentCustomers() {
                 <input
                   type="text"
                   name="lastname"
+                  required maxLength={101} pattern={NAME_PATTERN}
                   value={newCustomer.lastname}
                   onChange={handleCreateChange}
                 />
@@ -310,6 +334,7 @@ function RecentCustomers() {
                 <input
                   type="email"
                   name="email"
+                  required maxLength={254}
                   value={newCustomer.email}
                   onChange={handleCreateChange}
                 />
@@ -319,6 +344,7 @@ function RecentCustomers() {
                 <input
                   type="password"
                   name="password"
+                  required minLength={8} maxLength={72} autoComplete="new-password"
                   value={newCustomer.password}
                   onChange={handleCreateChange}
                 />
@@ -326,17 +352,17 @@ function RecentCustomers() {
             </div>
             <div className="edit-modal-actions">
               <button
-                className="edit-cancel-button"
+                type="button" className="edit-cancel-button"
                 onClick={() => setShowCreateModal(null)}
               >
                 Cancelar
               </button>
 
-              <button className="edit-save-button" onClick={handleCreateUser}>
+              <button className="edit-save-button" type="submit">
                 Guardar
               </button>
             </div>
-          </div>
+          </form>
         </div>
       )}
     </section>

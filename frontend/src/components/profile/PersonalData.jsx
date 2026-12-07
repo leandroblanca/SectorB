@@ -1,5 +1,7 @@
 import "./PersonalData.css";
 import { FiLock, FiMail, FiSave, FiUser } from "react-icons/fi";
+import { toast } from "react-toastify";
+import { emailError, nameError, NAME_PATTERN } from "../../constants/formValidation.js";
 
 const fields = [
   ["name", "Nombre", "text", FiUser, 101, "given-name"],
@@ -10,7 +12,20 @@ const fields = [
 export default function PersonalData({ user, onSave, saving }) {
   function handleSubmit(event) {
     event.preventDefault();
-    onSave(Object.fromEntries(new FormData(event.currentTarget)));
+    if (saving) return;
+    const data = Object.fromEntries(new FormData(event.currentTarget));
+    const { currentPassword, newPassword } = data;
+    const passwordChanging = currentPassword || newPassword;
+    const message = nameError(data.name, "El nombre", 3, 101) ||
+      nameError(data.lastname, "El apellido", 1, 101) || emailError(data.email) ||
+      (passwordChanging && (!currentPassword || newPassword.length < 8 ||
+        new TextEncoder().encode(newPassword).length > 72) &&
+        "Ingresá tu contraseña actual y una nueva de al menos 8 caracteres y hasta 72 bytes.");
+    if (message) {
+      toast.error(message);
+      return;
+    }
+    onSave(data);
   }
 
   return (
@@ -28,14 +43,14 @@ export default function PersonalData({ user, onSave, saving }) {
           <fieldset className="client-profile-fields" disabled={saving}>
             {fields.map(([name, label, type, Icon, maxLength, autoComplete]) => (
               <label key={name}>{label}
-                <span><input name={name} type={type} defaultValue={user[name] || ""} maxLength={maxLength} autoComplete={autoComplete} required /><Icon aria-hidden="true" /></span>
+                <span><input name={name} type={type} defaultValue={user[name] || ""} minLength={name === "name" ? 3 : undefined} maxLength={maxLength} pattern={type === "text" ? NAME_PATTERN : undefined} autoComplete={autoComplete} required /><Icon aria-hidden="true" /></span>
               </label>
             ))}
           </fieldset>
           <details className="client-profile-password">
             <summary><FiLock /> Cambiar contraseña</summary>
             <fieldset className="client-profile-fields" disabled={saving}>
-              <label>Contraseña actual<input name="currentPassword" type="password" autoComplete="current-password" /></label>
+              <label>Contraseña actual<input name="currentPassword" type="password" maxLength={72} autoComplete="current-password" /></label>
               <label>Nueva contraseña<input name="newPassword" type="password" autoComplete="new-password" minLength={8} maxLength={72} /></label>
             </fieldset>
           </details>

@@ -4,6 +4,7 @@ import { createAdmin } from "../../services/profileService";
 import { toast } from "react-toastify";
 import CreateBarberForm from "./CreateBarberForm.jsx";
 import "./ProfileAdmin.css";
+import { emailError, nameError, NAME_PATTERN, passwordError } from "../../constants/formValidation.js";
 
 function ProfileAdmin() {
   const [formData, setFormData] = useState({
@@ -26,8 +27,13 @@ function ProfileAdmin() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (formData.password !== formData.confirmPassword) {
-      toast.error("Las contraseñas no coinciden.");
+    if (isLoading) return;
+    const message = nameError(formData.name, "El nombre", 3, 50) ||
+      nameError(formData.lastname, "El apellido", 3, 50) ||
+      emailError(formData.email, 100) || passwordError(formData.password, 50, true) ||
+      (formData.password !== formData.confirmPassword && "Las contraseñas no coinciden.");
+    if (message) {
+      toast.error(message);
       return;
     }
     setIsLoading(true);
@@ -103,7 +109,7 @@ function ProfileAdmin() {
                   placeholder="Ingresa el nombre"
                   minLength={3}
                   maxLength={50}
-                  pattern="[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ'-]+( [a-zA-ZáéíóúÁÉÍÓÚüÜñÑ'-]+)*"
+                  pattern={NAME_PATTERN}
                   title="Ingresá entre 3 y 50 caracteres."
                   required
                 />
@@ -119,7 +125,7 @@ function ProfileAdmin() {
                   placeholder="Ingresa el apellido"
                   minLength={3}
                   maxLength={50}
-                  pattern="[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ'-]+( [a-zA-ZáéíóúÁÉÍÓÚüÜñÑ'-]+)*"
+                  pattern={NAME_PATTERN}
                   title="Ingresá entre 3 y 50 caracteres."
                   required
                 />
@@ -133,7 +139,7 @@ function ProfileAdmin() {
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="Ingresa el correo electronico"
-                  maxLength={50}
+                  maxLength={100}
                   required
                 />
               </div>
