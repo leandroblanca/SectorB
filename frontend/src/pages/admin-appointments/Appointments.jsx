@@ -15,6 +15,11 @@ import { useAppointmentClock } from "../../services/useAppointmentClock.js";
 import "./Appointments.css";
 
 const bookingHours = Array.from({ length: 11 }, (_, index) => `${index + 10}:00`);
+const monthFormatter = new Intl.DateTimeFormat("es-AR", {
+  month: "long",
+  year: "numeric",
+  timeZone: "America/Argentina/Buenos_Aires",
+});
 
 function AppointementsAdmin() {
   const now = useAppointmentClock();
@@ -52,6 +57,8 @@ function AppointementsAdmin() {
   }, []);
   const visibleAppointments = appointment.filter((item) => isVisibleAppointment(item, now));
   const totalAppointments = visibleAppointments.length;
+  const currentMonth = getToday(now).slice(0, 7);
+  const monthlyAppointments = appointment.filter((item) => item.date?.slice(0, 7) === currentMonth).length;
 
   const pendingAppointments = visibleAppointments.filter(
     (appointment) => appointment.status === "pending",
@@ -178,26 +185,13 @@ function AppointementsAdmin() {
         <div className="appointment-card">
           <div className="card-top">
             <div>
-              <span>OCUPACION DEL DIA</span>
-              <h2>
-                {totalAppointments}
-                <small>/ 32 turnos</small>
-              </h2>
+              <span>TURNOS DEL MES</span>
+              <h2>{monthlyAppointments}</h2>
             </div>
             <div className="card-icon">📅</div>
           </div>
-          <div className="progress-container">
-            <div className="progress-bar">
-              <div
-                className="progress-fill"
-                style={{
-                  width: `${Math.min((totalAppointments / 32) * 100, 100)}%`,
-                }}
-              ></div>
-            </div>
-            <span>
-              {Math.round(Math.min((totalAppointments / 32) * 100, 100))}%
-            </span>
+          <div className="card-bottom">
+            <span>{monthFormatter.format(now)}</span>
           </div>
         </div>
         <div className="appointment-card">
