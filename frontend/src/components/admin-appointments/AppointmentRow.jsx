@@ -14,12 +14,11 @@ function AppointmentRow({ appointment, onUpdateStatus }) {
       </div>
       <div className="appointment-client" data-label="Cliente">
         <strong>
-          {appointment.client?.name}
-          {appointment.client?.lastname}
+          {[appointment.client?.name, appointment.client?.lastname].filter(Boolean).join(" ") || "—"}
         </strong>
       </div>
       <div className="appointment-service" data-label="Servicio">
-        <strong>{appointment.service?.name}</strong>
+        <strong>{appointment.service?.title || "—"}</strong>
         <small>{APPOINTMENT_DURATION} min</small>
       </div>
       <div className="appointment-barber" data-label="Barbero">
@@ -50,7 +49,7 @@ function AppointmentRow({ appointment, onUpdateStatus }) {
         )}
         {appointment.status === "confirmed" && (
           <button
-            onClick={() => onUpdateStatus(appointment._id, "Cancelar")}
+            onClick={() => onUpdateStatus(appointment._id, "cancelled")}
           >
             Cancelar
           </button>

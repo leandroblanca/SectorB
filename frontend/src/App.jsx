@@ -14,7 +14,7 @@ import AppointementsAdmin from "./pages/admin-appointments/Appointments.jsx";
 import ClientsAdmin from "./pages/admin-client/ClientAdmin.jsx";
 import ProfileAdmin from "./pages/admin-profile/ProfileAdmin.jsx"
 import Booking from "./pages/booking/Booking.jsx"
-import Profil from "./profile/Profil.jsx";
+import Profile from "./pages/profile/Profile.jsx";
 import About from "./pages/about/About.jsx";
 import Contact from "./pages/contact/Contact.jsx";
 import NotFound from "./pages/not-found/NotFound.jsx";
@@ -64,7 +64,7 @@ function App() {
         }/>
         <Route path="/profile" element={
           <ProtectedRoute allowedRoles={["client"]}>
-            <Profil />
+            <Profile />
           </ProtectedRoute>
         } />
         <Route path="/nosotros" element={

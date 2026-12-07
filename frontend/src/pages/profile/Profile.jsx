@@ -1,21 +1,21 @@
-import "./Profil.css";
+import "./Profile.css";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import NavBar from "../components/layout/Navbar.jsx";
-import Footer from "../components/footer/Footer.jsx";
-import ProfileHeader from "../components/profile/ProfileHeader.jsx";
-import LoyaltyProgram from "../components/profile/LoyaltyProgram.jsx";
-import NextAppointment from "../components/profile/NextAppointment.jsx";
-import AppointmentHistory from "../components/profile/AppointmentHistory.jsx";
-import PersonalData from "../components/profile/PersonalData.jsx";
-import ProfileQuote from "../components/profile/ProfileQuote.jsx";
-import useAuthStore from "../components/store/authStore.js";
-import { getMyappointments } from "../services/appointments.js";
-import { getMyProfile, updateMyProfile } from "../services/profileService.js";
-import { appointmentTime } from "../constants/appointments.js";
-import { useAppointmentClock } from "../services/useAppointmentClock.js";
+import NavBar from "../../components/layout/Navbar.jsx";
+import Footer from "../../components/footer/Footer.jsx";
+import ProfileHeader from "../../components/profile/ProfileHeader.jsx";
+import LoyaltyProgram from "../../components/profile/LoyaltyProgram.jsx";
+import NextAppointment from "../../components/profile/NextAppointment.jsx";
+import AppointmentHistory from "../../components/profile/AppointmentHistory.jsx";
+import PersonalData from "../../components/profile/PersonalData.jsx";
+import ProfileQuote from "../../components/profile/ProfileQuote.jsx";
+import useAuthStore from "../../components/store/authStore.js";
+import { getMyappointments } from "../../services/appointments.js";
+import { getMyProfile, updateMyProfile } from "../../services/profileService.js";
+import { appointmentTime } from "../../constants/appointments.js";
+import { useAppointmentClock } from "../../hooks/useAppointmentClock.js";
 
-export default function Profil() {
+export default function Profile() {
   const now = useAppointmentClock();
   const sessionUser = useAuthStore((state) => state.user);
   const [user, setUser] = useState(null);

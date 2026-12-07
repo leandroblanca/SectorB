@@ -1,36 +1,15 @@
 import "./RecentCustomers.css";
-import {
-  getUsers,
-  updateUserStatus,
-  updateUser,
-  createUser
-} from "../../services/useService.js";
-import { useEffect, useState } from "react";
+import { getUsers, updateUser, createUser } from "../../../services/userService.js";
+import { useState } from "react";
 import { toast } from "react-toastify";
-import { emailError, nameError, NAME_PATTERN, passwordError } from "../../constants/formValidation.js";
+import { emailError, nameError, NAME_PATTERN, passwordError } from "../../../constants/formValidation.js";
 
 function customerError({ name, lastname, email }) {
   return nameError(name, "El nombre", 3, 101) ||
     nameError(lastname, "El apellido", 1, 101) || emailError(email);
 }
 
-function RecentCustomers() {
-  async function handleStatusChange(id, currentStatus) {
-    const newStatus = currentStatus === "active" ? "inactive" : "active";
-    try {
-      await updateUserStatus(id, newStatus);
-      setCustomers((currentCustomers) =>
-        currentCustomers.map((customer) =>
-          customer._id === id ? { ...customer, status: newStatus } : customer,
-        ),
-      );
-      toast.success("estado actualizado correctamente");
-    } catch (error) {
-      toast.error("Error al actualizar el estado: ");
-    }
-  }
-
-  const [customers, setCustomers] = useState([]);
+function RecentCustomers({ customers, setCustomers }) {
   const [filter, setFilter] = useState("all");
   const [showFilter, setShowFilter] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
@@ -99,7 +78,7 @@ function RecentCustomers() {
     try {
       const { user } = await updateUser(selectedCustomer._id, editForm);
       setCustomers((currentCustomers) =>
-        currentCustomers.map((customers) =>
+        (currentCustomers ?? []).map((customers) =>
           customers._id === selectedCustomer._id
             ? {
                 ...customers,
@@ -113,7 +92,7 @@ function RecentCustomers() {
     } catch (error) {
       console.error(error);
       toast.error(
-        error.response?.data?.message || "Error al actulizar el cliente",
+        error.response?.data?.message || "Error al actualizar el cliente",
       );
     }
   }
@@ -128,14 +107,6 @@ function RecentCustomers() {
     return true;
   });
 
-  useEffect(() => {
-    const loadUsers = async () => {
-      const data = await getUsers();
-      const clients = data.filter((user) => user.role === "client");
-      setCustomers(clients);
-    };
-    loadUsers();
-  }, []);
   return (
     <section className="recent-customer">
       <div className="recent-customer-header">
@@ -193,7 +164,7 @@ function RecentCustomers() {
           <span>ESTADO</span>
           <span>ACCIONES</span>
         </div>
-        {filteredCustomers.map((customer, index) => (
+        {filteredCustomers.map((customer) => (
           <div className="customer-row" key={customer._id}>
             <div className="customer-name">
               <div className="customer-avatar"></div>

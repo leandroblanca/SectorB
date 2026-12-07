@@ -5,13 +5,13 @@ import {
   getAppointmets,
   updateAppointmetsStatus,
 } from "../../services/appointments.js";
-import { getUsers } from "../../services/useService.js";
+import { getUsers } from "../../services/userService.js";
 import { getBarber, getBarberName } from "../../services/barberService.js";
 import { getServices } from "../../services/serviceService.js";
 import { toast } from "react-toastify";
 import AppointmentRow from "../../components/admin-appointments/AppointmentRow.jsx";
 import { appointmentTime, getToday, isSunday, isVisibleAppointment } from "../../constants/appointments.js";
-import { useAppointmentClock } from "../../services/useAppointmentClock.js";
+import { useAppointmentClock } from "../../hooks/useAppointmentClock.js";
 import "./Appointments.css";
 
 const bookingHours = Array.from({ length: 11 }, (_, index) => `${index + 10}:00`);
